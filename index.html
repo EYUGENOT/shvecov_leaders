@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проверка лидерских отчётов</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        }
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+        }
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        .checkbox-container:hover {
+            background-color: #f0f7ff;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .animate-pulse-once {
+            animation: pulse 1s cubic-bezier(0.4, 0, 0.6, 1) 1;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .department-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .department-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .department-card.selected-card {
+            box-shadow: none;
+        }
+        .department-card.selected-card.border-blue-500 {
+            border-color: #3b82f6 !important;
+        }
+        .department-card.selected-card.border-yellow-500 {
+            border-color: #eab308 !important;
+        }
+        .department-card.selected-card.border-brown-500 {
+            border-color: #8B4513 !important;
+        }
+        .department-card.selected-card.border-red-500 {
+            border-color: #ef4444 !important;
+        }
+        .department-card.selected-card.border-orange-500 {
+            border-color: #f97316 !important;
+        }
+        .department-card.selected-card.border-birch-500 {
+            border-color: #C8BEA4 !important;
+        }
+        .department-card.selected-card.border-gray-500 {
+            border-color: #6b7280 !important;
+        }
+        .department-card.selected-card.border-indigo-500 {
+            border-color: #6366f1 !important;
+        }
+        .select-wrapper::after {
+            content: "▼";
+            font-size: 0.8rem;
+            color: #6b7280;
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+        .hover\:border-brown-500:hover {
+            border-color: #8B4513;
+        }
+        .border-brown-500 {
+            border-color: #8B4513;
+        }
+        .text-brown-600 {
+            color: #8B4513;
+        }
+        .bg-brown-100 {
+            background-color: #F5E6D3;
+        }
+        .hover\:border-birch-500:hover {
+            border-color: #C8BEA4;
+        }
+        .border-birch-500 {
+            border-color: #C8BEA4;
+        }
+        .text-birch-600 {
+            color: #B8A88A;
+        }
+        .bg-birch-100 {
+            background-color: #F5F0E6;
+        }
+        body {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        body.dark-theme {
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+        }
+        body.dark-theme .bg-white {
+            background-color: #16213e !important;
+            border-color: #0f3460 !important;
+        }
+        body.dark-theme .bg-gray-100 {
+            background-color: #1a1a2e !important;
+        }
+        body.dark-theme .bg-gray-50 {
+            background-color: #0f0f23 !important;
+        }
+        body.dark-theme .bg-gray-800 {
+            background-color: #0f3460 !important;
+        }
+        body.dark-theme .bg-gray-700 {
+            background-color: #16213e !important;
+        }
+        body.dark-theme .border-gray-200 {
+            border-color: #0f3460 !important;
+        }
+        body.dark-theme .border-gray-300 {
+            border-color: #1a3a5c !important;
+        }
+        body.dark-theme .text-gray-800 {
+            color: #e0e0e0 !important;
+        }
+        body.dark-theme .text-gray-700 {
+            color: #cccccc !important;
+        }
+        body.dark-theme .text-gray-600 {
+            color: #aaaaaa !important;
+        }
+        body.dark-theme .text-gray-500 {
+            color: #888888 !important;
+        }
+        body.dark-theme input,
+        body.dark-theme select,
+        body.dark-theme textarea {
+            background-color: #0f0f23 !important;
+            color: #e0e0e0 !important;
+            border-color: #1a3a5c !important;
+        }
+        body.dark-theme input::placeholder,
+        body.dark-theme select::placeholder,
+        body.dark-theme textarea::placeholder {
+            color: #666666 !important;
+        }
+        body.dark-theme .bg-blue-100 {
+            background-color: #1a3a5c !important;
+        }
+        body.dark-theme .bg-green-100 {
+            background-color: #1a3a2e !important;
+        }
+        body.dark-theme .bg-red-100 {
+            background-color: #3a1a1a !important;
+        }
+        body.dark-theme .bg-yellow-100 {
+            background-color: #3a3a1a !important;
+        }
+        body.dark-theme .bg-purple-100 {
+            background-color: #2a1a3a !important;
+        }
+        body.dark-theme .bg-orange-100 {
+            background-color: #3a2a1a !important;
+        }
+        body.dark-theme .bg-indigo-100 {
+            background-color: #1a1a3a !important;
+        }
+        body.dark-theme .bg-brown-100 {
+            background-color: #2a1a0a !important;
+        }
+        body.dark-theme .bg-birch-100 {
+            background-color: #2a2a1a !important;
+        }
+        body.dark-theme .department-card {
+            background-color: #16213e !important;
+            border-color: #2a3a5c;
+        }
+        body.dark-theme .gradient-bg {
+            background: linear-gradient(135deg, #1a4a8a 0%, #0a2a5a 100%);
+        }
+        body.dark-theme .editable-pre {
+            background-color: #0f0f23 !important;
+        }
+        body.dark-theme .protect-notice {
+            background-color: rgba(0,0,0,0.9);
+        }
+        body.dark-theme .department-card.hover\:border-blue-500:hover {
+            border-color: #3b82f6 !important;
+        }
+        body.dark-theme .department-card.hover\:border-yellow-500:hover {
+            border-color: #eab308 !important;
+        }
+        body.dark-theme .department-card.hover\:border-brown-500:hover {
+            border-color: #8B4513 !important;
+        }
+        body.dark-theme .department-card.hover\:border-red-500:hover {
+            border-color: #ef4444 !important;
+        }
+        body.dark-theme .department-card.hover\:border-orange-500:hover {
+            border-color: #f97316 !important;
+        }
+        body.dark-theme .department-card.hover\:border-birch-500:hover {
+            border-color: #C8BEA4 !important;
+        }
+        body.dark-theme .department-card.hover\:border-gray-500:hover {
+            border-color: #6b7280 !important;
+        }
+        body.dark-theme .department-card.hover\:border-indigo-500:hover {
+            border-color: #6366f1 !important;
+        }
+        body.dark-theme .department-card.selected-card {
+            box-shadow: none;
+        }
+        body.dark-theme .department-card.selected-card.border-blue-500 {
+            border-color: #3b82f6 !important;
+        }
+        body.dark-theme .department-card.selected-card.border-yellow-500 {
+            border-color: #eab308 !important;
+        }
+        body.dark-theme .department-card.selected-card.border-brown-500 {
+            border-color: #8B4513 !important;
+        }
+        body.dark-theme .department-card.selected-card.border-red-500 {
+            border-color: #ef4444 !important;
+        }
+        body.dark-theme .department-card.selected-card.border-orange-500 {
+            border-color: #f97316 !important;
+        }
+        body.dark-theme .department-card.selected-card.border-birch-500 {
+            border-color: #C8BEA4 !important;
+        }
+        body.dark-theme .department-card.selected-card.border-gray-500 {
+            border-color: #6b7280 !important;
+        }
+        body.dark-theme .department-card.selected-card.border-indigo-500 {
+            border-color: #6366f1 !important;
+        }
+        [contenteditable="true"] {
+            display: none !important;
+        }
+        @keyframes protectFlash {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+        .protect-notice {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            animation: protectFlash 2s infinite;
+            z-index: 9999;
+        }
+        textarea {
+            resize: none;
+        }
+        .formatting-btn {
+            transition: all 0.2s ease;
+        }
+        .formatting-btn:hover {
+            transform: translateY(-1px);
+        }
+        .formatting-btn.active {
+            background-color: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+        .formatting-btn.align-active {
+            background-color: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+        #outputTextarea {
+            outline: none;
+            border-color: #d1d5db;
+        }
+        #outputTextarea:focus {
+            outline: none;
+            border-color: #d1d5db;
+            box-shadow: none;
+        }
+        .floating-buttons {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1000;
+        }
+        .theme-btn, .help-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .theme-btn {
+            background-color: #6b7280;
+            color: white;
+        }
+        .theme-btn:hover {
+            transform: scale(1.1);
+            background-color: #4b5563;
+        }
+        .help-btn {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .help-btn:hover {
+            transform: scale(1.1);
+            background-color: #2563eb;
+        }
+        body.dark-theme .theme-btn {
+            background-color: #fbbf24;
+            color: #1a1a2e;
+        }
+        body.dark-theme .theme-btn:hover {
+            background-color: #f59e0b;
+        }
+        .rp-url-field {
+            display: none;
+        }
+        .rp-url-field.visible {
+            display: block;
+        }
+        /* Стиль для полного растяжения поля выбора RP */
+        .rp-select-full-width .grid {
+            display: block !important;
+        }
+        .rp-select-full-width .grid > div {
+            width: 100% !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-4xl mx-auto">
+            <!-- Заголовок -->
+            <div class="gradient-bg text-white rounded-t-lg shadow-xl p-6 mb-1 relative overflow-hidden">
+                <div class="absolute top-0 right-0 -mt-10 -mr-10 w-32 h-32 rounded-full bg-white bg-opacity-10"></div>
+                <div class="absolute bottom-0 left-0 -mb-10 -ml-10 w-32 h-32 rounded-full bg-white bg-opacity-10"></div>
+                <div class="relative z-10 flex flex-col md:flex-row justify-between items-center">
+                    <div>
+                        <h1 class="text-3xl font-bold flex items-center">
+                            Заполнение лидерской нормы
+                        </h1>
+                        <p class="mt-2 opacity-90">Приятного заполнения нормы от Швецова</p>
+                    </div>
+                    <div class="mt-4 md:mt-0">
+                        <span class="inline-block bg-white bg-opacity-20 px-3 py-1 rounded-full text-sm font-medium">Версия 1.0
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Блок информации -->
+            <div class="bg-white rounded-lg shadow-xl overflow-hidden border border-gray-200">
+                <div class="divide-y divide-gray-200">
+                    <!-- Раздел "Основная информация" -->
+                    <div class="p-6">
+                        <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-user-circle mr-3 text-blue-500 bg-blue-100 p-2 rounded-full"></i>
+                            Основная информация
+                            <span class="tooltip ml-2">
+                                <span class="tooltiptext">Заполните основную информацию о проверяемом лидере</span>
+                            </span>
+                        </h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="nick" class="block text-sm font-medium text-gray-700 mb-1">
+                                    <i class="fas fa-user mr-1 text-blue-400"></i> Никнейм
+                                </label>
+                                <input type="text" id="nick" class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="Введите никнейм">
+                            </div>
+                            <div>
+                                <label for="onlineLink" class="block text-sm font-medium text-gray-700 mb-1">
+                                    <i class="fas fa-link mr-1 text-blue-400"></i> Ссылка на онлайн
+                                </label>
+                                <input type="text" id="onlineLink" class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="Вставьте ссылку на онлайн">
+                            </div>
+                            <div>
+                                <label for="reportDate" class="block text-sm font-medium text-gray-700 mb-1">
+                                    <i class="fas fa-calendar-day mr-1 text-blue-400"></i> Дата отчета
+                                </label>
+                                <input type="text" id="reportDate" class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="Введите дату (например, 05.07.26)">
+                            </div>
+                            <div>
+                                <label for="rpCountMain" class="block text-sm font-medium text-gray-700 mb-1">
+                                    <i class="fas fa-list-ol mr-1 text-blue-400"></i> Количество собеседований
+                                </label>
+                                <select id="rpCountMain" onchange="updateRpUrlFields()" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                                    <option value="0">0</option>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                    <option value="6">6</option>
+                                    <option value="7">7</option>
+                                    <option value="8">8</option>
+                                    <option value="9">9</option>
+                                    <option value="10">10</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Блок для ссылок на собеседования -->
+                        <div id="rpUrlContainer" class="mt-4 space-y-3"></div>
+                    </div>
+
+                    <!-- Блок RP Ситуация - теперь поле выбора растянуто на всю ширину -->
+                    <div class="p-6">
+                        <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-tasks mr-3 text-blue-500 bg-blue-100 p-2 rounded-full"></i>
+                            RP Ситуация
+                            <span class="tooltip ml-2">
+                                <span class="tooltiptext">Выберите количество RP-ситуаций</span>
+                            </span>
+                        </h2>
+                        <div class="rp-select-full-width">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="md:col-span-2">
+                                    <label for="rpCount" class="block text-sm font-medium text-gray-700 mb-1">
+                                        <i class="fas fa-list-ol mr-1 text-blue-400"></i> Количество RP-ситуаций
+                                    </label>
+                                    <select id="rpCount" onchange="createRpSelects()" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                                        <option value="0">0</option>
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                        <option value="4">4</option>
+                                        <option value="5">5</option>
+                                        <option value="6">6</option>
+                                        <option value="7">7</option>
+                                        <option value="8">8</option>
+                                        <option value="9">9</option>
+                                        <option value="10">10</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Блок для ссылок на RP-ситуации -->
+                        <div id="rpSelectContainer" class="mt-4 space-y-3"></div>
+                    </div>
+
+                    <!-- Блок Скриншоты /find  -->
+                    <div class="p-6">
+                        <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-search mr-3 text-blue-500 bg-blue-100 p-2 rounded-full"></i>
+                            Скриншоты /find
+                            <span class="tooltip ml-2">
+                                <span class="tooltiptext">Вставьте ссылку на скриншоты /find</span>
+                            </span>
+                        </h2>
+                        <div>
+                            <label for="findLink" class="block text-sm font-medium text-gray-700 mb-1">
+                                <i class="fas fa-link mr-1 text-blue-400"></i> Ссылка на скриншоты /find
+                            </label>
+                            <input type="text" id="findLink" class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="Вставьте ссылку на скриншоты /find">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Карточки для выбора отдела -->
+                <div class="mb-4 p-6">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-building mr-3 text-blue-500 bg-blue-100 p-2 rounded-full"></i>
+                        Выберите организацию
+                        <span class="tooltip ml-2">
+                            <span class="tooltiptext">Нажмите на карточку организации для выбора</span>
+                        </span>
+                    </h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="department-card bg-white border border-gray-200 rounded-lg p-4 cursor-pointer hover:border-blue-500" onclick="selectDepartment('mvd')" id="mvdCard">
+                            <div class="flex items-center">
+                                <div class="bg-blue-100 p-3 rounded-full mr-4">
+                                    <i class="fas fa-shield-alt text-blue-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-medium">Министерство внутренних дел</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="department-card bg-white border border-gray-200 rounded-lg p-4 cursor-pointer hover:border-yellow-500" onclick="selectDepartment('finance')" id="financeCard">
+                            <div class="flex items-center">
+                                <div class="bg-yellow-100 p-3 rounded-full mr-4">
+                                    <i class="fas fa-coins text-yellow-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-medium">Правительство</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="department-card bg-white border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-brown-500" onclick="selectDepartment('MO')" id="MOCard">
+                            <div class="flex items-center relative z-10">
+                                <div class="bg-brown-100 p-3 rounded-full mr-4 animate-pulse-once">
+                                    <i class="fas fa-fighter-jet text-brown-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-medium">Министерство Обороны</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="department-card bg-white border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-red-500" onclick="selectDepartment('MZ')" id="MZCard">
+                            <div class="flex items-center relative z-10">
+                                <div class="bg-red-100 p-3 rounded-full mr-4 animate-pulse-once">
+                                    <i class="fas fa-heartbeat text-red-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-medium">Министерство Здравоохранения</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="department-card bg-white border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-orange-500" onclick="selectDepartment('TRK')" id="TRKCard">
+                            <div class="flex items-center relative z-10">
+                                <div class="bg-orange-100 p-3 rounded-full mr-4 animate-pulse-once">
+                                    <i class="fas fa-tv text-orange-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-medium">Телерадиокомпания "Ритм"</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="department-card bg-white border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-birch-500" onclick="selectDepartment('MHS')" id="MHSCard">
+                            <div class="flex items-center relative z-10">
+                                <div class="bg-birch-100 p-3 rounded-full mr-4 animate-pulse-once">
+                                    <i class="fas fa-fire-extinguisher text-birch-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-medium">Министерство Чрезвычайных Ситуаций</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="department-card bg-white border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-gray-500" onclick="selectDepartment('FSIN')" id="FSINCard">
+                            <div class="flex items-center relative z-10">
+                                <div class="bg-gray-100 p-3 rounded-full mr-4 animate-pulse-once">
+                                    <i class="fas fa-gavel text-gray-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-medium">ФСИН</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="department-card bg-white border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-indigo-500" onclick="selectDepartment('FSB')" id="FSBCard">
+                            <div class="flex items-center relative z-10">
+                                <div class="bg-indigo-100 p-3 rounded-full mr-4 animate-pulse-once">
+                                    <i class="fas fa-user-secret text-indigo-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-medium">Федеральная Служба Безопасности</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Контейнер динамических полей -->
+                <div id="departmentFields" class="grid grid-cols-1 md:grid-cols-2 gap-4 p-6 bg-white"></div>
+
+                <!-- Блок форматирования текста -->
+                <div class="p-6 bg-white border-t border-gray-200">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-font mr-3 text-blue-500 bg-blue-100 p-2 rounded-full"></i>
+                        Форматирование текста
+                        <span class="tooltip ml-2">
+                            <span class="tooltiptext">Настройте внешний вид текста в отчете</span>
+                        </span>
+                    </h2>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-medium text-gray-700">Начертание:</span>
+                            <div class="flex gap-1">
+                                <button type="button" id="boldBtn" class="formatting-btn w-8 h-8 border border-gray-300 rounded-lg font-bold hover:bg-gray-100 transition flex items-center justify-center">B</button>
+                                <button type="button" id="italicBtn" class="formatting-btn w-8 h-8 border border-gray-300 rounded-lg italic hover:bg-gray-100 transition flex items-center justify-center">K</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-medium text-gray-700">SIZE:</span>
+                            <select id="fontSize" class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm">
+                                <option value="4">4 (по умолч.)</option>
+                                <option value="9">9</option>
+                                <option value="10">10</option>
+                                <option value="12">12</option>
+                                <option value="15">15</option>
+                                <option value="18">18</option>
+                                <option value="22">22</option>
+                                <option value="25">25</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-medium text-gray-700">FONT:</span>
+                            <select id="fontFamily" class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm">
+                                <option value="Book Antiqua">Book Antiqua</option>
+                                <option value="Arial">Arial</option>
+                                <option value="Courier New">Courier New</option>
+                                <option value="Georgia">Georgia</option>
+                                <option value="Tahoma">Tahoma</option>
+                                <option value="Times New Roman">Times New Roman</option>
+                                <option value="Trebuchet MS">Trebuchet MS</option>
+                                <option value="Verdana">Verdana</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-medium text-gray-700">Выравнивание:</span>
+                            <div class="flex gap-1">
+                                <button type="button" id="alignLeftBtn" class="formatting-btn align-btn w-8 h-8 border border-gray-300 rounded-lg hover:bg-gray-100 transition flex items-center justify-center align-active" title="По левому краю">
+                                    <i class="fas fa-align-left text-sm"></i>
+                                </button>
+                                <button type="button" id="alignCenterBtn" class="formatting-btn align-btn w-8 h-8 border border-gray-300 rounded-lg hover:bg-gray-100 transition flex items-center justify-center" title="По центру">
+                                    <i class="fas fa-align-center text-sm"></i>
+                                </button>
+                                <button type="button" id="alignRightBtn" class="formatting-btn align-btn w-8 h-8 border border-gray-300 rounded-lg hover:bg-gray-100 transition flex items-center justify-center" title="По правому краю">
+                                    <i class="fas fa-align-right text-sm"></i>
+                                </button>
+                                <button type="button" id="alignJustifyBtn" class="formatting-btn align-btn w-8 h-8 border border-gray-300 rounded-lg hover:bg-gray-100 transition flex items-center justify-center" title="По ширине">
+                                    <i class="fas fa-align-justify text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="button" id="resetFormatBtn" class="px-4 py-1.5 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition text-sm">
+                            <i class="fas fa-undo mr-1"></i> Сброс
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Действия отчёта -->
+                <div class="bg-white-100 px-6 py-4 flex flex-col sm:flex-row justify-between items-center space-y-3 sm:space-y-0 border-t border-gray-200">
+                    <button onclick="generateOutput()" class="gradient-bg hover:bg-blue-700 text-white font-medium py-3 px-8 rounded-lg shadow-md hover:shadow-lg transform hover:-translate-y-1">
+                        <i class="fas fa-cogs mr-2"></i> Сгенерировать отчет
+                    </button>
+                    <div class="flex space-x-3">
+                        <button onclick="copyOutput()" id="copyBtn" class="bg-green-600 hover:bg-green-700 text-white font-medium py-3 px-6 rounded-lg shadow-md hover:shadow-lg transform hover:-translate-y-1">
+                            <i class="fas fa-copy mr-2"></i> Копировать
+                        </button>
+                        <button onclick="clearOutput()" class="bg-red-600 hover:bg-red-700 text-white font-medium py-3 px-6 rounded-lg shadow-md hover:shadow-lg transform hover:-translate-y-1">
+                            <i class="fas fa-trash-alt mr-2"></i> Очистить
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Раздел вывода -->
+            <div class="mt-8">
+                <div class="bg-white rounded-lg shadow-xl overflow-hidden border border-gray-200">
+                    <div class="bg-gray-800 text-white px-6 py-3 flex justify-between items-center">
+                        <h2 class="text-lg font-semibold flex items-center">
+                            <i class="fas fa-file-alt mr-2"></i> Результат
+                        </h2>
+                        <div class="flex gap-2">
+                            <span id="charCount" class="text-sm bg-gray-700 px-3 py-1 rounded-full flex items-center">
+                                <i class="fas fa-ruler-horizontal mr-1"></i> <span>0 символов</span>
+                            </span>
+                            <button id="editModeBtn" class="text-sm bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded-full transition" onclick="toggleEditMode()">
+                                <i class="fas fa-edit mr-1"></i> Редактировать
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <textarea id="outputTextarea" rows="12" class="w-full p-4 rounded-lg whitespace-pre-wrap overflow-x-auto custom-scrollbar font-mono text-gray-800 bg-gray-100 border border-gray-300" readonly placeholder="Нажмите 'Редактировать' для изменения текста..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="text-center mt-8 text-gray-500 text-sm">
+                <style>
+                .link-3d {
+                    display: inline-block;
+                    text-decoration: none;
+                    font-size: 18px;
+                    color: #3b82f6;
+                    transition: all 0.25s ease;
+                }
+                .link-3d:hover {
+                    transform: translateY(-6px);
+                    color: #3b82f6;
+                    text-shadow: 0 8px 16px rgba(0,0,0,0.3);
+                }
+                </style>
+                <p style="font-size: 16px;">По вопросам и предложениям обращайтесь к <a href="https://vk.com/kirill_svecov" class="link-3d">Кириллу Швецову</a>.</p>
+            </div>
+        </div>
+
+        <div id="protectNotice" class="protect-notice hidden">
+            Редактирование кода запрещено!
+        </div>
+    </div>
+
+    <!-- Плавающие кнопки -->
+    <div class="floating-buttons">
+        <button onclick="toggleTheme()" class="theme-btn" title="Сменить тему">
+            <i class="fas fa-moon"></i>
+        </button>
+        <button onclick="showHelp()" class="help-btn" title="Помощь">
+            <i class="fas fa-question"></i>
+        </button>
+    </div>
+
+    <script>
+        // Функция переключения темы
+        function toggleTheme() {
+            document.body.classList.toggle('dark-theme');
+            const themeBtn = document.querySelector('.theme-btn i');
+            if (document.body.classList.contains('dark-theme')) {
+                themeBtn.className = 'fas fa-sun';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                themeBtn.className = 'fas fa-moon';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Загрузка сохранённой темы
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-theme');
+                const themeBtn = document.querySelector('.theme-btn i');
+                if (themeBtn) themeBtn.className = 'fas fa-sun';
+            }
+        }
+
+        // Словарь для чисел прописью
+        const numberWords = ['', 'первое', 'второе', 'третье', 'четвертое', 'пятое', 'шестое', 'седьмое', 'восьмое', 'девятое', 'десятое'];
+
+        // Функция обновления полей для ссылок на собеседования
+        function updateRpUrlFields() {
+            const count = parseInt(document.getElementById('rpCountMain').value);
+            const container = document.getElementById('rpUrlContainer');
+            container.innerHTML = '';
+
+            for (let i = 1; i <= count; i++) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'rp-url-field visible';
+
+                const label = document.createElement('label');
+                label.className = 'block text-sm font-medium text-gray-700 mb-1';
+                label.innerHTML = `<i class="fas fa-link mr-1 text-blue-400"></i> Ссылка на собеседование #${i}`;
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'w-full px-4 py-2 border border-gray-300 rounded-lg';
+                input.placeholder = 'Вставьте ссылку на собеседование';
+                input.id = `rpUrl_${i}`;
+
+                wrapper.appendChild(label);
+                wrapper.appendChild(input);
+                container.appendChild(wrapper);
+            }
+        }
+
+        // Функция обновления полей для ссылок на RP
+        function createRpSelects() {
+            const count = parseInt(document.getElementById('rpCount').value);
+            const container = document.getElementById('rpSelectContainer');
+            container.innerHTML = '';
+
+            for (let i = 1; i <= count; i++) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'rp-url-field visible';
+
+                const label = document.createElement('label');
+                label.className = 'block text-sm font-medium text-gray-700 mb-1';
+                label.innerHTML = `<i class="fas fa-link mr-1 text-blue-400"></i> Ссылка на RP-ситуацию #${i}`;
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'w-full px-4 py-2 border border-gray-300 rounded-lg';
+                input.placeholder = 'Вставьте ссылку на RP-ситуацию';
+                input.id = `rpSelect_${i}`;
+
+                wrapper.appendChild(label);
+                wrapper.appendChild(input);
+                container.appendChild(wrapper);
+            }
+        }
+
+        // Функция справки
+        function showHelp() {
+            const modal = document.createElement('div');
+            const isDark = document.body.classList.contains('dark-theme');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.8);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 10000;
+                overflow-y: auto;
+            `;
+
+            modal.innerHTML = `
+                <div style="background: ${isDark ? '#1a1a2e' : 'white'}; max-width: 800px; width: 90%; max-height: 90vh; overflow-y: auto; border-radius: 15px; padding: 20px; position: relative; color: ${isDark ? '#e0e0e0' : '#333'};">
+                    <button onclick="this.parentElement.parentElement.remove()" style="position: sticky; top: 0; float: right; background: #ef4444; color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-size: 18px;">×</button>
+                    <h2 style="color: #3b82f6; margin-bottom: 20px;">📖 Справка по использованию</h2>
+
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="color: #3b82f6; margin: 15px 0 10px 0;">1️⃣ Основная информация</h3>
+                        <p>• Заполните свой никнейм</p>
+                        <p>• Вставьте ссылку на онлайн</p>
+                        <p>• Укажите дату отчета</p>
+                        <p>• Выберите количество собеседований</p>
+                        <p>• Для каждого собеседования вставьте ссылку</p>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="color: #3b82f6; margin: 15px 0 10px 0;">2️⃣ RP Ситуация</h3>
+                        <p>• Выберите количество RP-ситуаций</p>
+                        <p>• Для каждой ситуации вставьте ссылку</p>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="color: #3b82f6; margin: 15px 0 10px 0;">3️⃣ /find проверка</h3>
+                        <p>• Вставьте ссылку на скриншоты /find</p>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="color: #3b82f6; margin: 15px 0 10px 0;">4️⃣ Выбор организации</h3>
+                        <p>• Если вы не выполняли задания на дополнительные баллы не выбирайте организацию</p>
+                        <p>• Нажмите на карточку нужной организации</p>
+                        <p>• Для каждого задания вставьте ссылку</p>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="color: #3b82f6; margin: 15px 0 10px 0;">5️⃣ Форматирование текста</h3>
+                        <p>• <strong>B</strong> - жирный текст</p>
+                        <p>• <strong> <em>K</em></strong> - курсив</p>
+                        <p>• <strong>SIZE</strong> - размер шрифта</p>
+                        <p>• <strong>FONT</strong> - тип шрифта</p>
+                        <p>• <strong>Выравнивание</strong> - по левому краю, по центру, по правому краю, по ширине</p>
+                    </div>
+
+                    <p style="margin-top: 20px; text-align: center; padding-top: 15px; border-top: 1px solid #ccc;">
+                        📧 По вопросам и предложениям: <a href="https://vk.com/kirill_svecov" target="_blank" style="color: #3b82f6;">Кирилл Швецов</a>
+                    </p>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.remove();
+            });
+        }
+
+        let currentDepartment = '';
+        let formatSettings = { bold: false, italic: false, size: '4', font: 'Book Antiqua', align: 'left' };
+        let isEditMode = false;
+
+        function clearOutput() {
+            document.getElementById('outputTextarea').value = '';
+            document.getElementById('charCount').querySelector('span').textContent = '0 символов';
+        }
+
+        function initFormatting() {
+            const boldBtn = document.getElementById('boldBtn');
+            const italicBtn = document.getElementById('italicBtn');
+            const fontSize = document.getElementById('fontSize');
+            const fontFamily = document.getElementById('fontFamily');
+            const resetBtn = document.getElementById('resetFormatBtn');
+
+            // Кнопки выравнивания
+            const alignLeftBtn = document.getElementById('alignLeftBtn');
+            const alignCenterBtn = document.getElementById('alignCenterBtn');
+            const alignRightBtn = document.getElementById('alignRightBtn');
+            const alignJustifyBtn = document.getElementById('alignJustifyBtn');
+            const alignBtns = [alignLeftBtn, alignCenterBtn, alignRightBtn, alignJustifyBtn];
+
+            function setAlign(align) {
+                formatSettings.align = align;
+                alignBtns.forEach(btn => btn.classList.remove('align-active'));
+                if (align === 'left') alignLeftBtn.classList.add('align-active');
+                else if (align === 'center') alignCenterBtn.classList.add('align-active');
+                else if (align === 'right') alignRightBtn.classList.add('align-active');
+                else if (align === 'justify') alignJustifyBtn.classList.add('align-active');
+            }
+
+            alignLeftBtn.addEventListener('click', () => setAlign('left'));
+            alignCenterBtn.addEventListener('click', () => setAlign('center'));
+            alignRightBtn.addEventListener('click', () => setAlign('right'));
+            alignJustifyBtn.addEventListener('click', () => setAlign('justify'));
+
+            boldBtn.addEventListener('click', () => { formatSettings.bold = !formatSettings.bold; boldBtn.classList.toggle('active', formatSettings.bold); });
+            italicBtn.addEventListener('click', () => { formatSettings.italic = !formatSettings.italic; italicBtn.classList.toggle('active', formatSettings.italic); });
+            fontSize.addEventListener('change', (e) => { formatSettings.size = e.target.value; });
+            fontFamily.addEventListener('change', (e) => { formatSettings.font = e.target.value; });
+
+            resetBtn.addEventListener('click', () => {
+                formatSettings = { bold: false, italic: false, size: '4', font: 'Book Antiqua', align: 'left' };
+                boldBtn.classList.remove('active');
+                italicBtn.classList.remove('active');
+                fontSize.value = '4';
+                fontFamily.value = 'Book Antiqua';
+                alignBtns.forEach(btn => btn.classList.remove('align-active'));
+                alignLeftBtn.classList.add('align-active');
+            });
+        }
+
+        function getFormattingString() {
+            let result = '';
+            if (formatSettings.bold) result += '[B]';
+            if (formatSettings.italic) result += '[I]';
+            result += `[FONT=${formatSettings.font}][SIZE=${formatSettings.size}]`;
+            if (formatSettings.align === 'center') result += '[CENTER]';
+            else if (formatSettings.align === 'right') result += '[RIGHT]';
+            else if (formatSettings.align === 'justify') result += '[JUSTIFY]';
+            return result;
+        }
+
+        function getClosingFormattingString() {
+            let result = '';
+            if (formatSettings.align === 'center') result = '[/CENTER]' + result;
+            else if (formatSettings.align === 'right') result = '[/RIGHT]' + result;
+            else if (formatSettings.align === 'justify') result = '[/JUSTIFY]' + result;
+            result += '[/SIZE][/FONT]';
+            if (formatSettings.italic) result += '[/I]';
+            if (formatSettings.bold) result += '[/B]';
+            return result;
+        }
+
+        function highlightCard(department) {
+            document.querySelectorAll('.department-card').forEach(card => {
+                card.classList.remove(
+                    'selected-card',
+                    'border-blue-500',
+                    'border-yellow-500',
+                    'border-brown-500',
+                    'border-red-500',
+                    'border-orange-500',
+                    'border-birch-500',
+                    'border-gray-500',
+                    'border-indigo-500'
+                );
+            });
+            if (department) {
+                const card = document.getElementById(`${department}Card`);
+                if (card) {
+                    card.classList.add('selected-card');
+                    if (department === 'mvd') card.classList.add('border-blue-500');
+                    else if (department === 'finance') card.classList.add('border-yellow-500');
+                    else if (department === 'MO') card.classList.add('border-brown-500');
+                    else if (department === 'MZ') card.classList.add('border-red-500');
+                    else if (department === 'TRK') card.classList.add('border-orange-500');
+                    else if (department === 'MHS') card.classList.add('border-birch-500');
+                    else if (department === 'FSIN') card.classList.add('border-gray-500');
+                    else if (department === 'FSB') card.classList.add('border-indigo-500');
+                }
+            }
+        }
+
+        function selectDepartment(value) { currentDepartment = value; highlightCard(value); updateFields(); }
+
+        function updateFields() {
+            const container = document.getElementById('departmentFields');
+            container.innerHTML = '';
+            if (!currentDepartment) return;
+
+            let fields = [];
+            let icons = [];
+            let shortNames = [];
+
+            if (currentDepartment === 'mvd') {
+                fields = ['Принять 20 вызовов /to от игроков', 'Выполнение 15-ти патрулей', 'Ареставать 35 игроков', 'Проведение 2-ух вербовок', 'Проведение 3-ёх проверок гос.орг', 'Провести обыск на зап.вещества 25 игроков'];
+                icons = ['phone', 'car', 'handcuffs', 'user-plus', 'search', 'search-minus'];
+                shortNames = ['Принять 20 вызовов /to', 'Выполнение 15-ти патрулей', 'Ареставать 35 игроков', 'Проведение 2-ух вербовок', 'Проведение 3-ёх проверок гос.орг', 'Провести обыск на зап.вещества'];
+            } else if (currentDepartment === 'finance') {
+                fields = ['Проведение 1-го собрания в кон.зале', 'Проведение 3-ёх проверок гос.орг', 'Контроль лицензеров и адвокатов', 'Проведение 2-ух отчётных эфиров с ТРК', 'Помощь ТРК на 1-ом мероприятие', 'Контроль за опечаткой'];
+                icons = ['users', 'search', 'balance-scale', 'tv', 'calendar-check', 'spell-check'];
+                shortNames = ['Проведение 1-го собрания в кон.зале', 'Проведение 3-ёх проверок гос.орг', 'Контроль лицензеров и адвокатов', 'Проведение 2-ух отчётных эфиров с ТРК', 'Помощь ТРК на 1-ом мероприятие', 'Контроль за опечаткой'];
+            } else if (currentDepartment === 'MO') {
+                fields = ['150 ящиков с боеприпасами', '150 ящиков с материалами', 'Контролировать доставку БП и МТ', 'Проведения 3 проверок на устав', 'Контроль склада 180-200к'];
+                icons = ['box-open', 'boxes', 'truck', 'clipboard-check', 'warehouse'];
+                shortNames = ['150 ящиков с боеприпасами', '150 ящиков с материалами', 'Контролировать доставку БП и МТ', 'Проведения 3 проверок на устав', 'Контроль склада'];
+            } else if (currentDepartment === 'MZ') {
+                fields = ['Вылечить 180 пациентов', 'Выдать 50 мед.карт', 'Вылечить 20 игроков с кареты', 'Провести 3 проверки гос.орг', 'Принять 20 вызовов /to'];
+                icons = ['user-md', 'file-medical', 'ambulance', 'search', 'phone'];
+                shortNames = ['Вылечить 180 пациентов', 'Выдать 50 мед.карт', 'Вылечить 20 игроков с кареты', 'Провести 3 проверки гос.орг', 'Принять 20 вызовов /to'];
+            } else if (currentDepartment === 'TRK') {
+                fields = ['Проведение 10-ти эфиров с призом', 'Проведение 2-ух интервью Лд или Зам', 'Проведение 2-ух интервью с составом', 'Публикация лидером 150-ти /edit', 'Сделать на заказ 15 VIP-реклам', 'Проведение крупного мероприятия'];
+                icons = ['broadcast-tower', 'microphone', 'users', 'newspaper', 'ad', 'calendar-star'];
+                shortNames = ['Проведение 10-ти эфиров с призом', 'Проведение 2-ух интервью Лд или Зам', 'Проведение 2-ух интервью с составом', 'Публикация лидером 150-ти /edit', 'Сделать на заказ 15 VIP-реклам', 'Проведение крупного мероприятия'];
+            } else if (currentDepartment === 'MHS') {
+                fields = ['Ликвидация 50-ти пожаров', 'Проведение 2-ух вербовок', 'Проведение 3-ёх проверок гос.орг', 'Проверить 5 зданий на пож.без', 'Устроить 2 раза проверку составу на ЧС'];
+                icons = ['fire-extinguisher', 'user-plus', 'search', 'building', 'clipboard-list'];
+                shortNames = ['Ликвидация 50-ти пожаров', 'Проведение 2-ух вербовок', 'Проведение 3-ёх проверок гос.орг', 'Проверить 5 зданий на пож.без', 'Устроить 2 раза проверку составу на ЧС'];
+            } else if (currentDepartment === 'FSIN') {
+                fields = ['Проведение 2-ух вербовок', 'Выполнение 15-ти поездок в КПЗ', 'Соблюдение расписания зеков 10 раз', 'Перевести 25 зеков из мед.блока', 'Выполнение 15-ти патрулей по территории'];
+                icons = ['user-plus', 'bus', 'clock', 'procedures', 'walking'];
+                shortNames = ['Проведение 2-ух вербовок', 'Выполнение 15-ти поездок в КПЗ', 'Соблюдение расписания зеков 10 раз', 'Перевести 25 зеков из мед.блока', 'Выполнение 15-ти патрулей по территории'];
+            } else if (currentDepartment === 'FSB') {
+                fields = ['Провести 10 обысков у игроков', 'Завербовать 5 информаторов', 'Провести 3 проверки гос.орг', 'Раскрыть 2 коррупционных дела', 'Обеспечить безопасность 1 мероприятия'];
+                icons = ['search', 'user-secret', 'clipboard-check', 'file-invoice', 'shield-alt'];
+                shortNames = ['Провести 10 обысков у игроков', 'Завербовать 5 информаторов', 'Провести 3 проверки гос.орг', 'Раскрыть 2 коррупционных дела', 'Обеспечить безопасность 1 мероприятия'];
+            }
+
+            fields.forEach((labelText, i) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'animate-fade-in relative mb-4';
+
+                const label = document.createElement('label');
+                label.className = 'block text-sm font-medium text-gray-700 mb-1 flex items-center';
+                if (icons[i]) {
+                    const icon = document.createElement('i');
+                    icon.className = `fas fa-${icons[i]} text-blue-500 mr-2 text-sm`;
+                    label.appendChild(icon);
+                }
+                label.innerHTML += labelText;
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.required = true;
+                input.placeholder = 'Вставьте ссылку на выполнение';
+                input.className = 'w-full px-4 py-2 border border-gray-300 rounded-lg';
+                input.dataset.field = labelText;
+                input.dataset.shortname = shortNames[i] || labelText;
+
+                wrapper.appendChild(label);
+                wrapper.appendChild(input);
+                container.appendChild(wrapper);
+            });
+        }
+
+        function toggleEditMode() {
+            const textarea = document.getElementById('outputTextarea');
+            const editBtn = document.getElementById('editModeBtn');
+
+            if (isEditMode) {
+                textarea.readOnly = true;
+                editBtn.innerHTML = '<i class="fas fa-edit mr-1"></i> Редактировать';
+                editBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+                editBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                isEditMode = false;
+            } else {
+                textarea.readOnly = false;
+                textarea.focus();
+                editBtn.innerHTML = '<i class="fas fa-save mr-1"></i> Сохранить';
+                editBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                editBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+                isEditMode = true;
+            }
+        }
+
+        function generateOutput() {
+            const nick = document.getElementById('nick').value.replace("_", " ");
+
+            // Получаем ссылки на собеседования
+            const rpCountMain = parseInt(document.getElementById('rpCountMain').value);
+            let interviewUrls = [];
+            for (let i = 1; i <= rpCountMain; i++) {
+                const urlInput = document.getElementById(`rpUrl_${i}`);
+                if (urlInput) {
+                    interviewUrls.push(urlInput.value);
+                }
+            }
+
+            // Получаем ссылки на RP
+            const rpCount = parseInt(document.getElementById('rpCount').value);
+            let rpUrls = [];
+            for (let i = 1; i <= rpCount; i++) {
+                const urlInput = document.getElementById(`rpSelect_${i}`);
+                if (urlInput) {
+                    rpUrls.push(urlInput.value);
+                }
+            }
+
+            // Получаем ссылку на /find
+            const findLink = document.getElementById('findLink').value;
+
+            // Получаем ссылку на онлайн и дату
+            const onlineLink = document.getElementById('onlineLink').value;
+            const reportDate = document.getElementById('reportDate').value;
+
+            // Получаем задания отдела
+            const departmentInputs = document.querySelectorAll('#departmentFields input');
+            let departmentTasks = [];
+            departmentInputs.forEach(input => {
+                departmentTasks.push({
+                    field: input.dataset.field,
+                    shortname: input.dataset.shortname || input.dataset.field,
+                    value: input.value
+                });
+            });
+
+            const formatOpen = getFormattingString();
+            const formatClose = getClosingFormattingString();
+
+            let output = `${formatOpen}${nick}\n`;
+
+            // Собеседования
+            if (interviewUrls.length > 0) {
+                let validUrls = interviewUrls.filter(url => url && url.trim() !== '');
+                if (validUrls.length > 0) {
+                    output += `Собеседования\n`;
+                    validUrls.forEach((url, index) => {
+                        const word = numberWords[index + 1] || `${index + 1}`;
+                        output += `[URL='${url.trim()}']${word}[/URL]`;
+                        if (index < validUrls.length - 1) {
+                            output += ` | `;
+                        }
+                    });
+                    output += `\n`;
+                }
+            }
+
+            // /find
+            if (findLink && findLink.trim() !== '') {
+                output += `Скриншот /find\n[URL='${findLink.trim()}']День | Вечер[/URL]\n`;
+            }
+
+            // RP-ситуации
+            if (rpUrls.length > 0) {
+                let validRpUrls = rpUrls.filter(url => url && url.trim() !== '');
+                if (validRpUrls.length > 0) {
+                    output += `Проведенные тематические ситуации с составом:\n`;
+                    validRpUrls.forEach((url, index) => {
+                        const word = numberWords[index + 1] || `${index + 1}`;
+                        output += `[URL='${url.trim()}']${word}[/URL]`;
+                        if (index < validRpUrls.length - 1) {
+                            output += ` | `;
+                        }
+                    });
+                    output += `\n`;
+                }
+            }
+
+            // Мой онлайн
+            if (onlineLink && onlineLink.trim() !== '') {
+                output += `Мой онлайн\n[URL='${onlineLink.trim()}']Online[/URL]\n`;
+            }
+
+            // Дополнительные баллы (задания отдела)
+            if (currentDepartment && departmentTasks.length > 0) {
+                output += `Дополнительные баллы(/sc):\n`;
+                departmentTasks.forEach(task => {
+                    if (task.value && task.value.trim() !== '') {
+                        output += `[URL='${task.value.trim()}']${task.shortname}[/URL]\n`;
+                    } else {
+                        output += `${task.shortname}\n`;
+                    }
+                });
+            }
+
+            // Дата отчета
+            if (reportDate && reportDate.trim() !== '') {
+                output += `Дата отчета\n${reportDate}\n`;
+            }
+
+            output += `${formatClose}`;
+
+            const textarea = document.getElementById('outputTextarea');
+            textarea.value = output;
+
+            if (isEditMode) {
+                toggleEditMode();
+            }
+
+            document.getElementById('charCount').querySelector('span').textContent = output.length + ' символов';
+            textarea.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copyOutput() {
+            const output = document.getElementById('outputTextarea');
+            if (!output.value.trim()) {
+                const copyBtn = document.getElementById('copyBtn');
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fas fa-exclamation-circle mr-2"></i> Нет данных!';
+                copyBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+                copyBtn.classList.add('bg-red-500');
+                copyBtn.classList.add('animate-pulse');
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                    copyBtn.classList.remove('bg-red-500', 'animate-pulse');
+                    copyBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+                }, 2000);
+                return;
+            }
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = output.value;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.opacity = '0';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+
+            const copyBtn = document.getElementById('copyBtn');
+            const originalText = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<i class="fas fa-check mr-2"></i> Скопировано!';
+            copyBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+            copyBtn.classList.add('bg-green-500');
+            copyBtn.classList.add('animate-pulse');
+            setTimeout(() => {
+                copyBtn.innerHTML = originalText;
+                copyBtn.classList.remove('bg-green-500', 'animate-pulse');
+                copyBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+            }, 2000);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            createRpSelects();
+            initFormatting();
+            loadTheme();
+            updateRpUrlFields();
+        });
+
+        document.addEventListener('contextmenu', function(e) { e.preventDefault(); showProtectNotice(); });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I') || (e.ctrlKey && e.shiftKey && e.key === 'J') || (e.ctrlKey && e.key === 'U')) {
+                e.preventDefault();
+                showProtectNotice();
+            }
+        });
+
+        function showProtectNotice() {
+            const notice = document.getElementById('protectNotice');
+            if (notice) { notice.classList.remove('hidden'); setTimeout(() => { notice.classList.add('hidden'); }, 2000); }
+        }
+    </script>
+</body>
+</html>
